@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>salvage</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#fffdfd;color:#30262b;--paper:#ffe5ee;--ink:#982653;--rose:#bf476e}
+body.dark{background:#1c161c;color:#fff6fa;--paper:#462835;--ink:#ffb3ca;--rose:#ffa1be}
+canvas{position:fixed;inset:0;pointer-events:none;z-index:-1}
+header,main{width:min(44rem,88%);margin:auto}
+header,nav{display:flex;align-items:center;gap:clamp(14px,2vw,27px)}
+header{padding:3.3rem 0 3rem;font: .91rem Arial,sans-serif}
+header a{color:inherit;text-decoration:none}
+header a[aria-current],a:hover,button:hover{color:var(--ink);text-decoration:underline;text-underline-offset:4px}
+header a:first-child{font-weight:bold}
+button{background:none;border:0;color:inherit;padding:0;display:grid;place-items:center;cursor:pointer;width:32px;height:32px;margin-left:auto}
+main{font:1.21rem/1.76 'Iowan Old Style','Palatino Linotype',Georgia,serif;padding-bottom:2rem}
+p{max-width:34.5rem;margin:0 0 1.23rem}
+span{background:var(--paper);padding:.11em .2em;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+main a{color:var(--ink);text-underline-offset:3px;text-decoration-thickness:1px}
+main a:hover{background:var(--ink);color:var(--paper)}
+@media(max-width:730px){header{padding:1.6rem 0 2.1rem}nav{display:grid;grid-template-columns:repeat(3,auto);gap:14px 22px}header{align-items:start}button{margin-top:-8px}main{font-size:1.12rem}p{margin-bottom:1rem}}
+header{align-items:start}nav{flex:1;display:grid;grid-template-columns:repeat(6,max-content);justify-content:space-between;gap:15px 8px}
+header button{margin-top:-7px}nav a{width:fit-content}
+input{font:inherit;color:inherit;background:var(--paper);border:none;border-bottom:1px solid var(--ink);padding:.3em;width:min(100%,26em)}
+#board{display:grid;grid-template-columns:repeat(3,58px);gap:4px;margin:1rem 0}
+#board button{margin:0;background:var(--paper);width:58px;height:58px;font:26px Georgia;color:var(--ink)}
+#board [aria-pressed=true]{background:var(--ink);color:var(--paper)}
+#reset{width:auto;margin:0;font:inherit;text-decoration:underline;color:var(--ink)}
+small{font:14px Arial;color:var(--ink)}
+@media(max-width:790px){nav{grid-template-columns:repeat(3,max-content);justify-content:start;column-gap:5vw}header{padding:2rem 0}}
+@media(max-width:530px){nav{grid-template-columns:repeat(2,max-content);justify-content:space-between;gap:12px 6px}header{gap:6px}header button{width:24px}}
+@media(max-width:360px){header{font-size:14px}nav a{max-width:115px}}
+</style>
+<canvas aria-hidden="true"></canvas>
+<header><nav aria-label="Sections"><a href="#home">salvage</a><a href="#cinema">cinema</a><a href="#occult">occult</a><a href="#music">music</a><a href="#holes">rabbit holes</a><a href="#aphorisms">aphorisms</a><a href="#art">art</a><a href="#philosophy">philosophy</a><a href="#games">games</a><a href="#science">science &amp; technology</a><a href="#literature">literature</a><a href="#video">video archive</a></nav>
+<button aria-label="Switch color theme" title="light / dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 15A9 9 0 019 4a9 9 0 1011 11Z"/></svg></button></header>
+<main aria-live="polite"></main>
+<script>
+const pages={
+home:['hi, i’m Marspluie.',
+'i write about <a href="#cinema">cinema</a>, <a href="#philosophy">philosophy</a> and the <a href="#occult">occult</a>. lately i’ve been wondering what a machine might find beautiful if we stopped asking it to look at pictures of our world.',
+'salvage is an archive of things rescued from disappearance. some are <a href="#literature">stories</a>, some are <a href="#video">videos</a>. one is a <a href="#wall">sound</a> that comes through the wall of an empty cinema.',
+'if you’re curious, i’ve left a few <a href="#questions">questions</a> open.'],
+literature:['literature','<a href="#glass">a small defect in the glass</a> &nbsp; / &nbsp; theory-fiction','<i>cyclonopedia</i> · reza negarestani<br>a book to shelve under both geology and possession.'],
+science:['science &amp; technology','<a href="#machine">what does a machine keep?</a> &nbsp; / &nbsp; notes on perception'],
+philosophy:['philosophy','<i>the second photograph</i>','if i recognise a street after every house has been replaced, what exactly did i recognise? perhaps the time it takes to walk from one end to the other.','<a href="#machine">a related question about machines</a>'],
+art:['art','<i>a catalogue of absences</i>','draw the outlines of the pictures that have been taken down. use the difference in the colour of the wallpaper as your only guide.','<a href="#credits">another exercise in colour</a>'],
+games:['games','<i>lights out</i> &nbsp; / &nbsp; turn every dark square pale. each move flips a square and its immediate neighbours, horizontally and vertically.'],
+video:['video archive'],
+holes:['rabbit holes','<a href="https://web.archive.org/">the wayback machine</a>','look up the oldest version of a page you know by heart. follow the first unfamiliar link. keep a list of the places where the trail goes cold.','<a href="#glass">a different kind of dead end</a>'],
+aphorisms:['aphorisms','a bookmark is a small monument to an interruption.','<span lang="zh">书签是为一次中断立的小小纪念碑。</span>'],
+glass:['<i>a small defect in the glass</i>','the hotel replaced the window on a tuesday. by wednesday the little red star was back in the glass, a few inches to the left of the cathedral.','i asked the night porter how many windows they had replaced. he took a ledger from beneath the desk and opened it at a map of the sky.','<a href="#literature">literature</a>'],
+machine:['<i>what does a machine keep?</i>','i give a machine two photographs of the same room. between exposures a cloud has crossed the sun. the machine recognises the room.','that is a considerable achievement. it has discarded the only thing i wanted to photograph.','what kind of education would make it keep the cloud?','<a href="#science">science &amp; technology</a>'],
+cinema:['cinema','<a href="#wall">the adjoining room</a> &nbsp; / &nbsp; on sound leaking through walls','<a href="#credits">after the credits</a> &nbsp; / &nbsp; a viewing exercise'],
+wall:['<i>the adjoining room</i>','during a long shot of an empty kitchen, a horse gallops through the cinema next door. for a moment the woman who has just left the frame owns a horse.','on a second viewing, at home, the kitchen is silent. i find myself waiting for the horse. how much of a film can belong to the building in which we first saw it?','<a href="#cinema">cinema</a>'],
+credits:['<i>after the credits</i>','stay until the lights come up. pick a colour from the last shot and look for it on the walk home. record the first place it appears.','try again a week later. see whether the colour has changed in memory to match the street.','<a href="#cinema">cinema</a>'],
+occult:['occult notes','<i>on the magical name</i>','a name can be a promise small enough to fit at the end of a letter. every time the writer signs it, the promise comes due again.','<a href="#questions">questions</a>'],
+music:['music','<i>the ape of naples</i> · coil<br>listen for the moment a voice becomes part of the room.','<a href="#wall">a horse heard through a wall</a><br>location unknown. no recording survives.'],
+questions:['<i>why salvage?</i>','a browser remembers the address of a page long after the page itself has gone. what else can we keep?','<i>can a machine have a favourite colour?</i>','i’m still working out what would count as evidence. i started with <a href="#machine">a cloud</a>.','<i>where should i begin?</i>','try <a href="#glass">the hotel window</a>. it’s a very short stay.']
+};
+const main=document.querySelector('main'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),btn=document.querySelector('button');
+function render(){
+let key=location.hash.slice(1);if(!Object.hasOwn(pages,key))key='home';
+main.innerHTML=pages[key].map(p=>'<p><span>'+p+'</span></p>').join('');
+if(!['home','games','video'].includes(key))main.insertAdjacentHTML('beforeend','<small>sample text · 样稿</small>');if(key==='games') game();
+if(key==='video') videos();
+document.title=key==='home'?'salvage':key+' · salvage';
+document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+scrollTo(0,0);size()
+}
+function game(){
+main.insertAdjacentHTML('beforeend','<div id="board"></div><div role="status"></div><button id="reset">start over</button>');
+const board=main.querySelector('#board'), status=main.querySelector('[role=status]');
+let state,moves;
+function flip(i){for(let j=0;j<9;j++)if(Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))<=1)state^=1<<j}
+function update(){
+Array.from(board.children).forEach((b,i)=>{const on=!!(state&(1<<i));b.setAttribute('aria-pressed',on);b.textContent=on?'✦':'·'});
+status.textContent=(state?'':'solved!  ')+moves+' moves'
+}
+for(let i=0;i<9;i++){const b=document.createElement('button');b.setAttribute('aria-label','square '+(i+1));b.onclick=()=>{if(state){flip(i);moves++;update()}};board.append(b)}
+function reset(){state=moves=0;[0,2,4,7].forEach(flip);update()}
+main.querySelector('#reset').onclick=reset;reset()
+}
+function videos(){
+main.insertAdjacentHTML('beforeend',`<p><input type="search" placeholder="search title, author, tag…" aria-label="Search videos"></p>
+<article><p><span><a href="https://www.youtube.com/watch?v=nJPERZDfyWc">everything is a remix (original series)</a><br>Kirby Ferguson · YouTube · English</span></p>
+<p><span>where does a new idea begin? follow a borrowed phrase from music into film and invention.<br><a href="https://www.youtube.com/watch?v=nJPERZDfyWc&amp;t=834s">13:54</a> &nbsp; the elements of creativity</span></p>
+<small>#music &nbsp; #cinema &nbsp; #creativity</small></article><p hidden role="status">no matches.</p>`);
+const input=main.querySelector('input'),item=main.querySelector('article');
+input.oninput=()=>{item.hidden=!item.textContent.toLowerCase().includes(input.value.trim().toLowerCase());main.querySelector('[role=status]').hidden=!item.hidden}
+}
+let dots=[],mx=-500,my=-500,frame;
+function size(){
+let w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio,2);
+canvas.width=w*r;canvas.height=h*r;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.scale(r,r);
+let s=Math.min(210,w*.44,h*.245),cx=w<740?w*.52:w*.5+155,cy=Math.min(h-s*.48,Math.max(main.offsetTop+main.offsetHeight+s*.7,h*.74));
+dots=[];
+for(let j=0;j<h;j+=8)for(let i=0;i<w;i+=5){
+let x=Math.abs(i-cx)/s,y=(j-cy)/s,u=y+.12+.35*x,v=Math.atan2(u,x),d=Math.hypot(x,u),a=0;
+let edge=.99-.28*Math.abs(v+.03)-.54*Math.max(0,v-.2)+.016*Math.sin(42*v);
+if(v>-.38&&v<1.22&&d<edge){
+let t=d/edge;
+a=.15+.28*Math.pow(Math.cos(v*12),12)+.26*Math.pow(Math.cos(t*17+Math.sin(v*9)),6);
+if(t>.92||v<-.33)a=.78;
+if(t>.83&&t<.88)a=.04;
+}
+if(Math.hypot((x-.32)/.33,(y-.12)/.31)<1&&y>.04-.21*x)a=.2+.32*Math.cos(17*v)**8+.15*Math.sin(56*d);
+for(let [X,Y,R] of [[.56,-.25,.091],[.32,.208,.073]]){
+let z=Math.hypot(x-X,y-Y)/R;if(z<1.3)a=z>1||z<.46?.88:.03
+}
+if(Math.hypot(x/.052,(y-.01)/.31)<1)a=.8+.17*Math.cos(y*105);
+if(y<-.2&&y>-.55&&Math.abs(x-1.8*(y+.21)**2)<.011)a=.82;
+let n=Math.random();dots.push([i,j,a||.027+.044*n,a?'01+*:·'[Math.floor(n*6)]:n>.5?'1':'0'])
+}
+draw()
+}
+function draw(){
+ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--rose');ctx.font='8px monospace';
+for(let [x,y,a,c] of dots){let dx=x-mx,dy=y-my,k=Math.max(0,1-(dx*dx+dy*dy)/4600);ctx.globalAlpha=Math.min(1,a+k*.35);ctx.fillText(c,x+dx*k*k,y+dy*k*k)}
+}
+btn.onclick=()=>{let dark=document.body.classList.toggle('dark');btn.querySelector('path').setAttribute('d',dark?'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0 M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3':'M20 15A9 9 0 019 4a9 9 0 1011 11Z');try{localStorage.setItem("salvage-dark",dark)}catch{}draw()};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)onpointermove=e=>{mx=e.clientX;my=e.clientY;cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)};
+try{if(localStorage.getItem("salvage-dark")==="true")btn.click()}catch{}
+onresize=size;onhashchange=render;render()
+</script></html>
