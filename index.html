@@ -21,11 +21,8 @@ main a:hover{background:var(--ink);color:var(--paper)}
 @media(max-width:730px){header{padding:1.6rem 0 2.1rem}nav{display:grid;grid-template-columns:repeat(3,auto);gap:14px 22px}header{align-items:start}button{margin-top:-8px}main{font-size:1.12rem}p{margin-bottom:1rem}}
 header{align-items:start}nav{flex:1;display:grid;grid-template-columns:repeat(6,max-content);justify-content:space-between;gap:15px 8px}
 header button{margin-top:-7px}nav a{width:fit-content}
-input{font:inherit;color:inherit;background:var(--paper);border:none;border-bottom:1px solid var(--ink);padding:.3em;width:min(100%,26em)}
-#board{display:grid;grid-template-columns:repeat(3,58px);gap:4px;margin:1rem 0}
-#board button{margin:0;background:var(--paper);width:58px;height:58px;font:26px Georgia;color:var(--ink)}
-#board [aria-pressed=true]{background:var(--ink);color:var(--paper)}
-#reset{width:auto;margin:0;font:inherit;text-decoration:underline;color:var(--ink)}
+nav a.empty,nav a.empty:hover{color:#bf9fab;text-decoration:none;cursor:default}
+.dark nav a.empty{color:#967986}
 small{font:14px Arial;color:var(--ink)}
 @media(max-width:790px){nav{grid-template-columns:repeat(3,max-content);justify-content:start;column-gap:5vw}header{padding:2rem 0}}
 @media(max-width:530px){nav{grid-template-columns:repeat(2,max-content);justify-content:space-between;gap:12px 6px}header{gap:6px}header button{width:24px}}
@@ -36,58 +33,36 @@ small{font:14px Arial;color:var(--ink)}
 <button aria-label="Switch color theme" title="light / dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 15A9 9 0 019 4a9 9 0 1011 11Z"/></svg></button></header>
 <main aria-live="polite"></main>
 <script>
+// Each section accepts an array of paragraphs. Empty arrays display the section title only.
 const pages={
-home:['hi, i’m Marspluie.',
-'i write about <a href="#cinema">cinema</a>, <a href="#philosophy">philosophy</a> and the <a href="#occult">occult</a>. lately i’ve been wondering what a machine might find beautiful if we stopped asking it to look at pictures of our world.',
-'salvage is an archive of things rescued from disappearance. some are <a href="#literature">stories</a>, some are <a href="#video">videos</a>. one is a <a href="#wall">sound</a> that comes through the wall of an empty cinema.',
-'if you’re curious, i’ve left a few <a href="#questions">questions</a> open.'],
-literature:['literature','<a href="#glass">a small defect in the glass</a> &nbsp; / &nbsp; theory-fiction','<i>cyclonopedia</i> · reza negarestani<br>a book to shelve under both geology and possession.'],
-science:['science &amp; technology','<a href="#machine">what does a machine keep?</a> &nbsp; / &nbsp; notes on perception'],
-philosophy:['philosophy','<i>the second photograph</i>','if i recognise a street after every house has been replaced, what exactly did i recognise? perhaps the time it takes to walk from one end to the other.','<a href="#machine">a related question about machines</a>'],
-art:['art','<i>a catalogue of absences</i>','draw the outlines of the pictures that have been taken down. use the difference in the colour of the wallpaper as your only guide.','<a href="#credits">another exercise in colour</a>'],
-games:['games','<i>lights out</i> &nbsp; / &nbsp; turn every dark square pale. each move flips a square and its immediate neighbours, horizontally and vertically.'],
-video:['video archive'],
-holes:['rabbit holes','<a href="https://web.archive.org/">the wayback machine</a>','look up the oldest version of a page you know by heart. follow the first unfamiliar link. keep a list of the places where the trail goes cold.','<a href="#glass">a different kind of dead end</a>'],
-aphorisms:['aphorisms','a bookmark is a small monument to an interruption.','<span lang="zh">书签是为一次中断立的小小纪念碑。</span>'],
-glass:['<i>a small defect in the glass</i>','the hotel replaced the window on a tuesday. by wednesday the little red star was back in the glass, a few inches to the left of the cathedral.','i asked the night porter how many windows they had replaced. he took a ledger from beneath the desk and opened it at a map of the sky.','<a href="#literature">literature</a>'],
-machine:['<i>what does a machine keep?</i>','i give a machine two photographs of the same room. between exposures a cloud has crossed the sun. the machine recognises the room.','that is a considerable achievement. it has discarded the only thing i wanted to photograph.','what kind of education would make it keep the cloud?','<a href="#science">science &amp; technology</a>'],
-cinema:['cinema','<a href="#wall">the adjoining room</a> &nbsp; / &nbsp; on sound leaking through walls','<a href="#credits">after the credits</a> &nbsp; / &nbsp; a viewing exercise'],
-wall:['<i>the adjoining room</i>','during a long shot of an empty kitchen, a horse gallops through the cinema next door. for a moment the woman who has just left the frame owns a horse.','on a second viewing, at home, the kitchen is silent. i find myself waiting for the horse. how much of a film can belong to the building in which we first saw it?','<a href="#cinema">cinema</a>'],
-credits:['<i>after the credits</i>','stay until the lights come up. pick a colour from the last shot and look for it on the walk home. record the first place it appears.','try again a week later. see whether the colour has changed in memory to match the street.','<a href="#cinema">cinema</a>'],
-occult:['occult notes','<i>on the magical name</i>','a name can be a promise small enough to fit at the end of a letter. every time the writer signs it, the promise comes due again.','<a href="#questions">questions</a>'],
-music:['music','<i>the ape of naples</i> · coil<br>listen for the moment a voice becomes part of the room.','<a href="#wall">a horse heard through a wall</a><br>location unknown. no recording survives.'],
-questions:['<i>why salvage?</i>','a browser remembers the address of a page long after the page itself has gone. what else can we keep?','<i>can a machine have a favourite colour?</i>','i’m still working out what would count as evidence. i started with <a href="#machine">a cloud</a>.','<i>where should i begin?</i>','try <a href="#glass">the hotel window</a>. it’s a very short stay.']
+ home:['hi, i’m Marspluie.',
+ 'this is <i>salvage</i>, an archive of things rescued from disappearance.',
+ 'a place for writing on cinema, music, philosophy and the occult, for long videos and the occasional rabbit hole.',
+ '<i lang="zh">一座从消逝中打捞事物的档案馆。</i>'],
+ cinema:[], occult:[], music:[], holes:[], aphorisms:[], art:[],
+ philosophy:[], games:[], science:[], literature:[], video:[]
 };
+const labels=['主页','电影','神秘学','音乐','兔子洞','箴言','艺术学','哲学','游戏','科学／技术','文学','网络长视频存档'];
+const links=Array.from(document.querySelectorAll('nav a'));
+links.forEach((a,i)=>{
+ const key=a.hash.slice(1);
+ a.title=labels[i];
+ if(!pages[key].length){
+   a.className='empty';
+   a.removeAttribute('href');
+   a.setAttribute('aria-disabled','true');
+   a.title+=' · coming soon';
+ }
+});
 const main=document.querySelector('main'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),btn=document.querySelector('button');
 function render(){
-let key=location.hash.slice(1);if(!Object.hasOwn(pages,key))key='home';
+let key=location.hash.slice(1);if(!Object.hasOwn(pages,key)||!pages[key].length)key='home';
+const active=links.find(a=>a.hash==='#'+key);
+const title=active?.textContent||key;
 main.innerHTML=pages[key].map(p=>'<p><span>'+p+'</span></p>').join('');
-if(!['home','games','video'].includes(key))main.insertAdjacentHTML('beforeend','<small>sample text · 样稿</small>');if(key==='games') game();
-if(key==='video') videos();
-document.title=key==='home'?'salvage':key+' · salvage';
+document.title=key==='home'?'salvage':title+' · salvage';
 document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
 scrollTo(0,0);size()
-}
-function game(){
-main.insertAdjacentHTML('beforeend','<div id="board"></div><div role="status"></div><button id="reset">start over</button>');
-const board=main.querySelector('#board'), status=main.querySelector('[role=status]');
-let state,moves;
-function flip(i){for(let j=0;j<9;j++)if(Math.abs(i%3-j%3)+Math.abs(Math.floor(i/3)-Math.floor(j/3))<=1)state^=1<<j}
-function update(){
-Array.from(board.children).forEach((b,i)=>{const on=!!(state&(1<<i));b.setAttribute('aria-pressed',on);b.textContent=on?'✦':'·'});
-status.textContent=(state?'':'solved!  ')+moves+' moves'
-}
-for(let i=0;i<9;i++){const b=document.createElement('button');b.setAttribute('aria-label','square '+(i+1));b.onclick=()=>{if(state){flip(i);moves++;update()}};board.append(b)}
-function reset(){state=moves=0;[0,2,4,7].forEach(flip);update()}
-main.querySelector('#reset').onclick=reset;reset()
-}
-function videos(){
-main.insertAdjacentHTML('beforeend',`<p><input type="search" placeholder="search title, author, tag…" aria-label="Search videos"></p>
-<article><p><span><a href="https://www.youtube.com/watch?v=nJPERZDfyWc">everything is a remix (original series)</a><br>Kirby Ferguson · YouTube · English</span></p>
-<p><span>where does a new idea begin? follow a borrowed phrase from music into film and invention.<br><a href="https://www.youtube.com/watch?v=nJPERZDfyWc&amp;t=834s">13:54</a> &nbsp; the elements of creativity</span></p>
-<small>#music &nbsp; #cinema &nbsp; #creativity</small></article><p hidden role="status">no matches.</p>`);
-const input=main.querySelector('input'),item=main.querySelector('article');
-input.oninput=()=>{item.hidden=!item.textContent.toLowerCase().includes(input.value.trim().toLowerCase());main.querySelector('[role=status]').hidden=!item.hidden}
 }
 let dots=[],mx=-500,my=-500,frame;
 function size(){
