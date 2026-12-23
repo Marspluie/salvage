@@ -120,19 +120,28 @@ body.lab nav:after{content:' / laboratory';color:var(--note);margin-left:1em}
 #laboratory #feedback{min-height:2.8em;margin:.5rem 0}
 #moves{margin:.4rem 0}
 }
+#laboratory [lang="zh-Hans"]{font-family:"Songti SC","Noto Serif CJK SC",serif;font-style:normal}
+#laboratory #feedback{font-size:clamp(16px,1.25vw,18px);line-height:1.6;min-height:3.3em}
+#laboratory #controls{display:grid;grid-template-columns:auto auto auto auto;justify-content:space-between;gap:6px}
+#laboratory #controls button{text-decoration:none;text-align:left;line-height:1.4;padding:3px 0}
+#controls em{display:block;color:var(--note);font-size:14px;letter-spacing:.06em}
+#laboratory #controls button:enabled:hover{text-decoration:underline}
+#laboratory #controls button:disabled{opacity:.6}
+@media(max-width:420px){#laboratory #controls{font-size:15px}}
+@media(max-width:330px){#laboratory #controls{grid-template-columns:1fr 1fr}}
 </style>
 <main id="laboratory">
 <section>
 <small>Sam Loyd · 1903</small>
 <h1>Mate in <i>three.</i></h1>
-<p><span>White to move. Checkmate Black on your third move.</span></p>
-<p class="credit">The Steinitz Gambit · <a href="https://en.chessbase.com/post/chessbase-puzzles-loyd-s-steinitz-gambit" target="_blank" rel="noopener">source &amp; solution</a></p>
+<p><span>White to move. &nbsp;<i lang="zh-Hans">白先，三步将死。</i></span></p>
+<p class="credit">The Steinitz Gambit · <a href="https://en.chessbase.com/post/chessbase-puzzles-loyd-s-steinitz-gambit" target="_blank" rel="noopener">题源与解答</a></p>
 </section>
 <div id="play">
 <div id="board" role="group" aria-label="Chessboard, White at bottom"></div>
 <div id="moves"></div>
-<div id="feedback" role="status"></div>
-<div id="controls"><button id="hint">hint</button><button id="undo">undo</button><button id="reset">restart</button><button id="vary">another defence</button></div>
+<div id="feedback" lang="zh-Hans" role="status"></div>
+<div id="controls"><button id="hint">hint<em lang="zh-Hans">提示</em></button><button id="undo">undo<em lang="zh-Hans">悔棋</em></button><button id="reset">restart<em lang="zh-Hans">重开</em></button><button id="vary">another defence<em lang="zh-Hans">换个防守</em></button></div>
 </div>
 </main>
 <script>
@@ -205,40 +214,40 @@ function paint(message){
 }
 function start(){
  state=puzzle;historyList=[];selected=last='';ended=false;score=[];ply=1;clue=0;
- paint('Select a white piece, then a square.'+(variant?' · Defence '+(variant+1)+'/23':''));
+ paint('先点一枚白棋，再点它要去的格子。'+(variant?' · 防守 '+(variant+1)+'/23':''));
 }
 function play(pos){
  if(ended)return;
  const p=state.board[files.indexOf(pos[0])+8*(+pos[1]-1)];
  if(/[A-Z]/.test(p)){
   selected=selected===pos?'':pos;
-  paint(selected?'Choose a marked square.':'Select a white piece.');return
+  paint(selected?'请选择标记的落点。':'请选择一枚白棋。');return
  }
- if(!selected){paint('White to move. Select a white piece.');return}
+ if(!selected){paint('轮到白方，请先选一枚白棋。');return}
  const move=selected+pos,san=state.moves[move];selected='';
- if(!san){paint('Illegal move. Try again.');return}
+ if(!san){paint('这枚棋子不能走到这里，请再试一次。');return}
  if(!(ply===1?move==='f1e2':ply===2?Object.hasOwn(state.lines,move):state.lines.includes(move))){
-  paint(san+' does not force mate in time. Try again.');return
+  paint(san+' 无法保证三步将死，再试一手。');return
  }
  historyList.push({state,score:[...score],last,ply});score.push(ply+'. '+san);clue=0;
  if(ply===3){
   const pieces=state.board.split(''),index=s=>files.indexOf(s[0])+8*(+s[1]-1);
   pieces[index(pos)]=pieces[index(move)];pieces[index(move)]='.';
-  state={board:pieces.join(''),moves:{}};last=pos;ended=true;paint('Checkmate in three. Beautifully played.');return
+  state={board:pieces.join(''),moves:{}};last=pos;ended=true;paint('Checkmate! 三步将死。');return
  }
  const answer=ply===1?defs[variant]:state.lines[move].reply;
  const next=ply===1?state.lines[answer]:state.lines[move].next;
  last=answer.match(/[a-h][1-8]/g).pop();score.push(answer);state=next;ply++;
- paint('Black played '+answer+'. '+(ply===3?'Find checkmate.':'White to move.'));
+ paint('黑方走了 '+answer+'。'+(ply===3?'最后一步，找出杀招。':'轮到白方。'));
 }
 for(let i=0;i<64;i++){
  const cell=document.createElement('button');cell.onclick=()=>play(files[i%8]+(8-(i>>3)));board.append(cell);
 }
 $('hint').onclick=()=>{
  const m=ply===1?'f1e2':ply===2?Object.keys(state.lines)[0]:state.lines[0];
- selected=m.slice(0,2);paint(clue++?'Try '+state.moves[m]+'.':'Look at the piece on '+selected+'.');
+ selected=m.slice(0,2);paint(clue++?'试试 '+state.moves[m]+'。':'留意 '+selected+' 上的白棋。');
 };
-$('undo').onclick=()=>{const prev=historyList.pop();if(!prev)return;({state,score,last,ply}=prev);ended=false;selected='';clue=0;paint('White to move.')};
+$('undo').onclick=()=>{const prev=historyList.pop();if(!prev)return;({state,score,last,ply}=prev);ended=false;selected='';clue=0;paint('已悔棋，轮到白方。')};
 $('reset').onclick=start;
 $('vary').onclick=()=>{variant=(variant+1)%defs.length;start()};
 function route(){
