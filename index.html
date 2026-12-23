@@ -27,27 +27,70 @@ small{font:14px Arial;color:var(--ink)}
 @media(max-width:790px){nav{grid-template-columns:repeat(3,max-content);justify-content:start;column-gap:5vw}header{padding:2rem 0}}
 @media(max-width:530px){nav{grid-template-columns:repeat(2,max-content);justify-content:space-between;gap:12px 6px}header{gap:6px}header button{width:24px}}
 @media(max-width:360px){header{font-size:14px}nav a{max-width:115px}}
+
+body{position:relative;isolation:isolate;--note:#93566d}
+.dark{--note:#e5a3bb}
+canvas{position:absolute}
+header,main{width:min(86%,76rem)}
+header{padding:clamp(2rem,5vh,4rem) 0 0;gap:5vw}
+nav{row-gap:1.1rem}
+nav a.empty,nav a.empty:hover{color:#ae8696}
+header a:first-child{font:italic bold 1.35rem Georgia;line-height:16px}
+.lead,.notes{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center}
+.lead{margin:clamp(3.5rem,9vh,7rem) 0}
+h1{font:normal clamp(3.2rem,5.55vw,5rem)/1.02 'Times New Roman',serif;letter-spacing:-.047em;margin:0 0 2rem}
+h1 i{color:var(--ink)}
+.intro{font:clamp(14px,1.2vw,18px)/1.6 Menlo,Consolas,monospace;margin:0;white-space:pre-wrap}
+.intro code{font:inherit}
+.intro span{display:table;margin-bottom:.45em;padding:.02em .35em}
+.intro span:last-child{margin:1em 0 0;color:var(--note);background:none;padding:0}
+figure{margin:0;text-align:center}
+#moth{height:min(27vw,390px)}
+figcaption,.formula{color:var(--note);font:normal clamp(17px,1.52vw,22px) 'Times New Roman',serif}
+figcaption{color:var(--ink);font-size:clamp(20px,1.85vw,28px)}
+.notes{align-items:start;row-gap:3rem;border-top:1px solid #cc779955;padding:3.2rem 0}
+article p{margin:0 0 .75rem;font:italic clamp(22px,2vw,30px)/1.2 'Times New Roman',serif;text-wrap:balance}
+article:nth-child(even){padding-left:9%}
+.limit{font-weight:normal;display:inline-grid;text-align:center;vertical-align:top;line-height:1}
+.limit sub{font-size:.7em}
+@media(max-width:850px){
+header,main{width:89%}
+.lead,.notes{grid-template-columns:1fr;gap:2.5rem}
+.lead{margin:3rem 0}
+h1{font-size:clamp(2.65rem,11vw,4rem)}
+#moth{height:min(60vw,320px)}
+article:nth-child(even){padding:0;text-align:right}
+article:nth-child(even) p{margin-left:auto}
+.notes{padding:2rem 0}
+header{gap:8px}
+nav{row-gap:14px}
+}
+@media(max-width:380px){.formula{font-size:15px}}
 </style>
 <canvas aria-hidden="true"></canvas>
 <header><nav aria-label="Sections"><a href="#home">salvage</a><a href="#cinema">cinema</a><a href="#occult">occult</a><a href="#music">music</a><a href="#holes">rabbit holes</a><a href="#aphorisms">aphorisms</a><a href="#art">art</a><a href="#philosophy">philosophy</a><a href="#games">games</a><a href="#science">science &amp; technology</a><a href="#literature">literature</a><a href="#video">video archive</a></nav>
 <button aria-label="Switch color theme" title="light / dark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 15A9 9 0 019 4a9 9 0 1011 11Z"/></svg></button></header>
-<main aria-live="polite"></main>
+<main id="home">
+<section class="lead">
+<div><h1>Salvage begins<br><i>before the wreck.</i></h1>
+<pre class="intro"><code><span>∀ angels, ∃ an apparatus.</span><span>memory := residue(time)</span><span>the body is deprecated.</span><span>93 / 93</span></code></pre></div>
+<figure><div id="moth" role="img" aria-label="A moth made of rose-coloured characters"></div>
+<figcaption>Salvage(<i>x</i>) = <i>x</i> − Origin(<i>x</i>)</figcaption></figure>
+</section>
+<section class="notes">
+<article><p>The organism is a local superstition.</p><div class="formula"><b class="limit">lim<sub><i>t</i>→∞</sub></b> Human(<i>t</i>) = ∅</div></article>
+<article><p>Nothing summoned returns alone.</p><div class="formula">Ritual = Repetition + <i>ε</i></div></article>
+<article><p>Somewhere, the machines are dreaming of obsolete weather.</p><div class="formula">Afterlife(<i>x</i>) := Persistence(<i>x</i> ∣ ¬Body)</div></article>
+<article><p>Even the ruins have begun to forget us.</p><div class="formula">Memory ∩ Extinction ≠ ∅</div></article>
+</section></main>
 <script>
-// Each section accepts an array of paragraphs. Empty arrays display the section title only.
-const pages={
- home:['hi, i’m Marspluie.',
- 'this is <i>salvage</i>, an archive of things rescued from disappearance.',
- 'a place for writing on cinema, music, philosophy and the occult, for long videos and the occasional rabbit hole.',
- '<i lang="zh">一座从消逝中打捞事物的档案馆。</i>'],
- cinema:[], occult:[], music:[], holes:[], aphorisms:[], art:[],
- philosophy:[], games:[], science:[], literature:[], video:[]
-};
+const pages={home:[true]};
 const labels=['主页','电影','神秘学','音乐','兔子洞','箴言','艺术学','哲学','游戏','科学／技术','文学','网络长视频存档'];
 const links=Array.from(document.querySelectorAll('nav a'));
 links.forEach((a,i)=>{
  const key=a.hash.slice(1);
  a.title=labels[i];
- if(!pages[key].length){
+ if(!pages[key]){
    a.className='empty';
    a.removeAttribute('href');
    a.setAttribute('aria-disabled','true');
@@ -55,20 +98,13 @@ links.forEach((a,i)=>{
  }
 });
 const main=document.querySelector('main'),canvas=document.querySelector('canvas'),ctx=canvas.getContext('2d'),btn=document.querySelector('button');
-function render(){
-let key=location.hash.slice(1);if(!Object.hasOwn(pages,key)||!pages[key].length)key='home';
-const active=links.find(a=>a.hash==='#'+key);
-const title=active?.textContent||key;
-main.innerHTML=pages[key].map(p=>'<p><span>'+p+'</span></p>').join('');
-document.title=key==='home'?'salvage':title+' · salvage';
-document.querySelectorAll('nav a').forEach(a=>{if(a.hash==='#'+key)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-scrollTo(0,0);size()
-}
+links[0].setAttribute('aria-current','page');
 let dots=[],mx=-500,my=-500,frame;
 function size(){
-let w=innerWidth,h=innerHeight,r=Math.min(devicePixelRatio,2);
+let w=document.body.clientWidth,h=document.body.offsetHeight,r=Math.min(devicePixelRatio,2);
 canvas.width=w*r;canvas.height=h*r;canvas.style.width=w+'px';canvas.style.height=h+'px';ctx.scale(r,r);
-let s=Math.min(210,w*.44,h*.245),cx=w<740?w*.52:w*.5+155,cy=Math.min(h-s*.48,Math.max(main.offsetTop+main.offsetHeight+s*.7,h*.74));
+const box=document.querySelector('#moth').getBoundingClientRect();
+let s=Math.min(box.width*.51,box.height*.76),cx=box.left+box.width/2,cy=box.top+scrollY+box.height*.64;
 dots=[];
 for(let j=0;j<h;j+=8)for(let i=0;i<w;i+=5){
 let x=Math.abs(i-cx)/s,y=(j-cy)/s,u=y+.12+.35*x,v=Math.atan2(u,x),d=Math.hypot(x,u),a=0;
@@ -90,11 +126,11 @@ let n=Math.random();dots.push([i,j,a||.027+.044*n,a?'01+*:·'[Math.floor(n*6)]:n
 draw()
 }
 function draw(){
-ctx.clearRect(0,0,innerWidth,innerHeight);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--rose');ctx.font='8px monospace';
+ctx.clearRect(0,0,canvas.width,canvas.height);ctx.fillStyle=getComputedStyle(document.body).getPropertyValue('--rose');ctx.font='8px monospace';
 for(let [x,y,a,c] of dots){let dx=x-mx,dy=y-my,k=Math.max(0,1-(dx*dx+dy*dy)/4600);ctx.globalAlpha=Math.min(1,a+k*.35);ctx.fillText(c,x+dx*k*k,y+dy*k*k)}
 }
 btn.onclick=()=>{let dark=document.body.classList.toggle('dark');btn.querySelector('path').setAttribute('d',dark?'M17 12a5 5 0 1 0-10 0 5 5 0 1 0 10 0 M12 1v4m0 14v4M1 12h4m14 0h4M4 4l3 3m10 10 3 3M4 20l3-3M17 7l3-3':'M20 15A9 9 0 019 4a9 9 0 1011 11Z');try{localStorage.setItem("salvage-dark",dark)}catch{}draw()};
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)onpointermove=e=>{mx=e.clientX;my=e.clientY;cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)};
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)onpointermove=e=>{mx=e.clientX;my=e.pageY;cancelAnimationFrame(frame);frame=requestAnimationFrame(draw)};
 try{if(localStorage.getItem("salvage-dark")==="true")btn.click()}catch{}
-onresize=size;onhashchange=render;render()
+onresize=size;size()
 </script></html>
